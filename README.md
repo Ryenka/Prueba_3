@@ -25,5 +25,5 @@ Complete esta tabla antes de comenzar:
 
 | Integrante | Usuario GitHub | Desafíos |
 |------------|----------------|----------|
-|            |                | 1 y 3    |
+|Rayen Ancamilla            | Ryenka               | 1 y 3    |
 |            |                | 2 y 4    |
