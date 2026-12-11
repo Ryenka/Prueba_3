@@ -13,7 +13,7 @@ import java.util.Map;
 public class ApiExceptionHandler {
 
     @ExceptionHandler(RestClientException.class)
-    public ResponseEntity> handleExternalApiError(RestClientException ex) {
+    public ResponseEntity handleExternalApiError(RestClientException ex) {
         Map<String, Object> body = Map.of(
                 "timestamp", Instant.now().toString(),
                 "status", HttpStatus.BAD_GATEWAY.value(),
