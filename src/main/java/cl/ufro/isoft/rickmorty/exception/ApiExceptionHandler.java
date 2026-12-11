@@ -12,8 +12,14 @@ import java.util.Map;
 @RestControllerAdvice
 public class ApiExceptionHandler {
 
+    @ExceptionHandler(LocationNotFoundException.class)
+    public ResponseEntity<Map> handleLocationNotFound(LocationNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(Map.of("error", ex.getMessage()));
+    }
+
     @ExceptionHandler(RestClientException.class)
-    public ResponseEntity handleExternalApiError(RestClientException ex) {
+    public ResponseEntity<Map> handleExternalApiError(RestClientException ex) {
         Map<String, Object> body = Map.of(
                 "timestamp", Instant.now().toString(),
                 "status", HttpStatus.BAD_GATEWAY.value(),

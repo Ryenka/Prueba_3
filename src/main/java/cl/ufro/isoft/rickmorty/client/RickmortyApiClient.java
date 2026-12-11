@@ -1,15 +1,17 @@
 package cl.ufro.isoft.rickmorty.client;
 
-import cl.ufro.isoft.rickmorty.client.RickmortyApiModels.CharacterExternalDto;
+import cl.ufro.isoft.rickmorty.client.RickmortyApiModels.CharacterStatusExternalDto;
+import cl.ufro.isoft.rickmorty.client.RickmortyApiModels.LocationExternalDto;
+import cl.ufro.isoft.rickmorty.exception.LocationNotFoundException;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 
 @Component
 public class RickmortyApiClient {
@@ -20,14 +22,39 @@ public class RickmortyApiClient {
         this.restClient = rickMortyRestClient;
     }
 
-    @Cacheable("characters1To100")
-    public List<CharacterExternalDto> fetchCharacters1To100() {
-        String ids = IntStream.rangeClosed(1, 100)
-                .mapToObj(String::valueOf)
+    @Cacheable(value = "locationById", key = "#id")
+    public LocationExternalDto fetchLocationById(Integer id) {
+        try {
+            return restClient.get()
+                    .uri("/location/{id}", id)
+                    .retrieve()
+                    .body(LocationExternalDto.class);
+        } catch (HttpClientErrorException.NotFound ex) {
+            throw new LocationNotFoundException(id);
+        }
+    }
+
+    @Cacheable(value = "charactersStatusByIds", key = "#ids")
+    public List<CharacterStatusExternalDto> fetchCharactersStatusByIds(List<Integer> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        // Si solo hay 1 residente, la API retorna un objeto JSON en lugar de un array
+        if (ids.size() == 1) {
+            CharacterStatusExternalDto single = restClient.get()
+                    .uri("/character/{id}", ids.get(0))
+                    .retrieve()
+                    .body(CharacterStatusExternalDto.class);
+            return single != null ? List.of(single) : Collections.emptyList();
+        }
+
+        String joinedIds = ids.stream()
+                .map(String::valueOf)
                 .collect(Collectors.joining(","));
 
-        List<CharacterExternalDto> response = restClient.get()
-                .uri("/character/{ids}", ids)
+        List<CharacterStatusExternalDto> response = restClient.get()
+                .uri("/character/{ids}", joinedIds)
                 .retrieve()
                 .body(new ParameterizedTypeReference<>() {});
 

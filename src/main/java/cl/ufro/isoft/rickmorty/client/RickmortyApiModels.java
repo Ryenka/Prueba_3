@@ -5,20 +5,19 @@ import java.util.List;
 
 public class RickmortyApiModels {
 
+    // Modelos para Ubicaciones (Desafío 3)
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public record CharacterExternalDto(
+    public record LocationExternalDto(
             Integer id,
             String name,
-            String status,
-            String species,
-            String gender,
-            LocationRef location,
-            List<String> episode
+            String type,
+            String dimension,
+            List<String> residents
     ) {}
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public record LocationRef(
-            String name,
-            String url
+    public record CharacterStatusExternalDto(
+            Integer id,
+            String status
     ) {}
 }
