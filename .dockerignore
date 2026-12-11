@@ -1,8 +1,0 @@
-.git
-.gitignore
-.mvn
-target
-.env
-docker-compose.yml
-Dockerfile
-README.md
