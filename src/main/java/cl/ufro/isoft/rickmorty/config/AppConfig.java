@@ -10,8 +10,8 @@ import org.springframework.web.client.RestClient;
 public class AppConfig {
 
     @Bean
-    public RestClient rickMortyRestClient(RestClient.Builder builder) {
-        return builder
+    public RestClient rickMortyRestClient() {
+        return RestClient.builder()
                 .baseUrl("https://rickandmortyapi.com/api")
                 .build();
     }
