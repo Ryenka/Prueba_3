@@ -1,5 +1,6 @@
 package cl.ufro.isoft.rickmorty.client;
 
+import cl.ufro.isoft.rickmorty.client.RickmortyApiModels.CharacterExternalDto;
 import cl.ufro.isoft.rickmorty.client.RickmortyApiModels.CharacterStatusExternalDto;
 import cl.ufro.isoft.rickmorty.client.RickmortyApiModels.LocationExternalDto;
 import cl.ufro.isoft.rickmorty.exception.LocationNotFoundException;
@@ -12,6 +13,7 @@ import org.springframework.web.client.RestClient;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 @Component
 public class RickmortyApiClient {
@@ -22,6 +24,22 @@ public class RickmortyApiClient {
         this.restClient = rickMortyRestClient;
     }
 
+    // Desafío 1: Personajes del 1 al 100 en una sola petición
+    @Cacheable("characters1To100")
+    public List<CharacterExternalDto> fetchCharacters1To100() {
+        String ids = IntStream.rangeClosed(1, 100)
+                .mapToObj(String::valueOf)
+                .collect(Collectors.joining(","));
+
+        List<CharacterExternalDto> response = restClient.get()
+                .uri("/character/{ids}", ids)
+                .retrieve()
+                .body(new ParameterizedTypeReference<>() {});
+
+        return response != null ? response : Collections.emptyList();
+    }
+
+    // Desafío 3: Ubicación por ID
     @Cacheable(value = "locationById", key = "#id")
     public LocationExternalDto fetchLocationById(Integer id) {
         try {
@@ -34,13 +52,13 @@ public class RickmortyApiClient {
         }
     }
 
+    // Desafío 3: Estado de residentes en lote
     @Cacheable(value = "charactersStatusByIds", key = "#ids")
     public List<CharacterStatusExternalDto> fetchCharactersStatusByIds(List<Integer> ids) {
         if (ids == null || ids.isEmpty()) {
             return Collections.emptyList();
         }
 
-        // Si solo hay 1 residente, la API retorna un objeto JSON en lugar de un array
         if (ids.size() == 1) {
             CharacterStatusExternalDto single = restClient.get()
                     .uri("/character/{id}", ids.get(0))
